@@ -12,7 +12,6 @@ def exercise(tmp, duration=0, report=None):
     for d in ('config','data','private','public/automatic'):(root/d).mkdir(parents=True)
     if os.name=='nt':
         import shutil
-        os.environ['USERPROFILE']=str(tmp)
         for d in ('bin','public/bin'):
             shutil.copytree(source/'bin',root/d)
     else:
