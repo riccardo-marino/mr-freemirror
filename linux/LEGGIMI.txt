@@ -1,10 +1,27 @@
-MR FreeMirror for Freenet · Linux 0.7.0 sperimentale
+MR FreeMirror for Freenet · Linux 0.8.0-rc1 sperimentale
 Riccardo Marino · SenzaDistanza.it
 
 Prova su Linux x86-64 o Raspberry Pi con sistema ARM64 e Python 3.9 o superiore.
 Il pacchetto è per una nuova installazione. Il Mac e il plugin WordPress restano alla 0.6.0.
 Non usare sudo. Non copiare le chiavi del Mac. Non generare nuovi codici sui siti già collegati, perché ogni nuovo codice invalida quello precedente.
 
+Prova di durata su Raspberry Pi 4 con Raspberry Pi OS a 64 bit
+Da un account di prova senza installazioni precedenti, nella cartella estratta esegui
+sh trial.sh
+
+Attendi 72 ore. Se il sistema usa systemd per il tuo utente, controlla il servizio con
+systemctl --user status mr-freemirror-trial
+Se la sessione utente non rimane attiva dopo la disconnessione, resta collegato.
+In assenza del servizio, lascia aperto il terminale. Non riavviare il dispositivo.
+Per leggere il rapporto usa
+cat ~/MR-FreeMirror/trial-report.json
+
+Risultato valido solo con state passed, target_hours 72 ed elapsed_seconds di almeno 259200.
+Il rapporto viene sostituito a ogni nuova prova. Due siti simulati condividono un nodo locale reale.
+Vengono verificati isolamento dei guasti, ripresa e rilettura. Non si verifica la rete pubblica.
+Per interrompere usa systemctl --user stop mr-freemirror-trial oppure Ctrl+C in primo piano.
+
+Prova breve alternativa
 1. Estrai lo ZIP nella tua cartella personale e apri un terminale nella cartella estratta.
 2. Esegui sh prova.sh
 3. Cerca il messaggio finale PASS. La prova non richiede un account WordPress e non pubblica contenuti sulla rete pubblica.

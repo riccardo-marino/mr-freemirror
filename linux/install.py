@@ -28,7 +28,7 @@ def main():
     require(sys.platform.startswith('linux') and sys.version_info>=(3,9),'Requires Linux and Python 3.9+')
     require(os.getuid()!=0,'Run as your regular user, without sudo.')
     machine=arch(platform.machine(),struct.calcsize('P')*8)
-    print('MR FreeMirror 0.7.0 ·',machine,'· Python',platform.python_version())
+    print('MR FreeMirror 0.8.0-rc1 ·',machine,'· Python',platform.python_version())
     print('Home:',DEST,'·',shutil.disk_usage(Path.home()).free//2**20,'MiB free')
     print('systemctl:',shutil.which('systemctl') or 'not installed; use foreground mode')
     require(not DEST.exists() and not DEST.is_symlink(),'Existing MR-FreeMirror directory. Nothing overwritten.')
@@ -49,7 +49,7 @@ def main():
             extract(name,machine,package,exe)
             subprocess.run([str(exe),'--version'],check=True,timeout=20)
         (stage/'public/bin').symlink_to('../bin',target_is_directory=True)
-        for name in ('agent.py','manage.py','profiles.py','smoke.py','README.md','LICENSE','LEGGIMI.txt'):
+        for name in ('agent.py','manage.py','profiles.py','smoke.py','trial.py','README.md','LICENSE','LEGGIMI.txt'):
             shutil.copyfile(SRC/name,stage/name)
         shutil.copyfile(SRC/'public_agent.py',stage/'public/automatic/public_agent.py')
         for f in (SRC/'systemd').glob('*.service'):shutil.copyfile(f,stage/'systemd'/f.name)

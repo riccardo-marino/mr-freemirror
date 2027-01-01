@@ -1,5 +1,5 @@
 [Unit]
-Description=MR FreeMirror for Freenet 0.7.0 (local)
+Description=MR FreeMirror for Freenet 0.8.0-rc1 (local)
 After=network.target
 
 [Service]

@@ -1,10 +1,10 @@
-"""MR FreeMirror Agent 0.7.0 · Riccardo Marino · GPL-2.0-or-later"""
+"""MR FreeMirror Agent 0.8.0-rc1 · Riccardo Marino · GPL-2.0-or-later"""
 import argparse, getpass, hashlib, json, os, re, signal, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 from urllib import request, parse
 from urllib.error import HTTPError
 
-VERSION='0.7.0'
+VERSION='0.8.0-rc1'
 ROOT=Path.home()/'MR-FreeMirror'
 BINS=ROOT/'bin'
 import profiles as pf

@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 def expect(test,msg):
     if not test:raise RuntimeError(msg)
-def exercise(tmp):
+def exercise(tmp, duration=0, report=None):
     source=Path(__file__).resolve().parent
     os.environ.update(HOME=str(tmp),XDG_DATA_HOME=str(tmp/'data'),XDG_CACHE_HOME=str(tmp/'cache'))
     for k in ('FREENET_NODE_URL','FREENET_OPERATION_MODE'):os.environ.pop(k,None)
@@ -22,14 +22,19 @@ def exercise(tmp):
     p.write(state,dict(sites=[]))
     import manage,agent
     def job(token,site,**args):
+        if outage and site=='sample':
+            raise TimeoutError('simulated outage')
         if 'status' in args:return dict(received=True)
         return dict(mode='auto',rev='sample',digest=p.sha(raw),html=raw.decode())
+    outage=False
     raw=b'<!doctype html><html><body><header>Demo</header><main><article><time>2026-12-31</time><h2>First</h2><details open><summary>Read</summary><p>Offline test.</p></details></article></main></body></html>'
-    def command(action):
-        with patch.object(sys,'argv',['manage.py',action,'sample']):manage.main()
+    def command(action, site='sample'):
+        with patch.object(sys,'argv',['manage.py',action,site]):manage.main()
     agent.send=job
     with patch('builtins.input',side_effect=['https://example.org/wp-admin/admin-post.php','Demo','en']),patch.object(manage.getpass,'getpass',lambda _:'a'*64):
         command('add')
+    with patch('builtins.input',side_effect=['https://second.example.org/wp-admin/admin-post.php','Second','it']),patch.object(manage.getpass,'getpass',lambda _:'b'*64):
+        command('add','second')
     expect(not dict(p.tables(True)),'Unexpected public profile')
     command('prepare')
     expect(p.load(state)['sites']==[],'Public delivery was not paused')
@@ -49,6 +54,9 @@ def exercise(tmp):
             time.sleep(.5)
         expect(node.poll() is None and agent.ready(),'Disposable peer failed to start')
         p.write(state,dict(sites=['sample']))
+        def status(site):
+            return p.load(p.folder(site)/'history.json')[0]['status']
+
         for idx,want in enumerate(('Aggiornato','Invariato','Aggiornato')):
             if idx==2:
                 time.sleep(2)
@@ -58,6 +66,36 @@ def exercise(tmp):
             result=pa.sync('sample')
             expect(result.startswith(want+' · verifica remota'),result)
             print('Local test contract ·',want,flush=True)
+        # An unreachable WordPress endpoint must not block other profiles.
+        outage=True
+        agent.poll(node)
+        expect(status('sample')=='TimeoutError' and status('second')=='ok','Isolation failed')
+        outage=False  # WordPress responds again, but local verification is stale.
+        try:
+            pa.job('sample')
+        except pa.Stop:
+            pass
+        else:
+            raise RuntimeError('Stale local state accepted')
+        agent.poll(node)
+        expect(status('sample')==status('second')=='ok','Recovery failed')
+        print('PASS: isolated outage, stale edition blocked, both sites recovered',flush=True)
+        if duration:
+            started=time.monotonic()
+            count=0
+            peak=0
+            while True:
+                expect(node.poll() is None and agent.ready(),'Peer stopped')
+                agent.poll(node)
+                expect(status('sample')==status('second')=='ok','Local readback failed')
+                expect(pa.sync('sample').startswith('Invariato'),'Unexpected change')
+                count+=1
+                elapsed=time.monotonic()-started
+                rss=Path(f'/proc/{node.pid}/status').read_text()
+                peak=max(peak,next((int(l.split()[1]) for l in rss.splitlines() if l.startswith('VmRSS:')),0))
+                report(elapsed,count,peak)
+                if elapsed>=duration:break
+                time.sleep(min(300,duration-elapsed))
     finally:
         if node.poll() is None:
             node.terminate()

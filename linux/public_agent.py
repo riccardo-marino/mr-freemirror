@@ -1,4 +1,4 @@
-"""MR FreeMirror Public Agent 0.7.0 · Riccardo Marino · GPL-2.0-or-later"""
+"""MR FreeMirror Public Agent 0.8.0-rc1 · Riccardo Marino · GPL-2.0-or-later"""
 import argparse,fcntl,hashlib,html,json,os,re,signal,socket,subprocess,sys,tempfile,time
 from pathlib import Path
 from urllib import request,parse
@@ -62,7 +62,7 @@ def contact(site,report=""):
     cfg=dict(endpoint=pf.registry()['sites'][site]['endpoint'],token=token)
     url=SITES[site][0]
     require(cfg['endpoint']==url and re.fullmatch('[a-f0-9]{64}',cfg['token']),'Profilo errato')
-    req=request.Request(url,parse.urlencode(dict(action='mrfm_sync',channel="public",report=report)).encode(),{'X-MR-Agent':cfg['token'],'User-Agent':'MR-FreeMirror-Public/0.7.0'})
+    req=request.Request(url,parse.urlencode(dict(action='mrfm_sync',channel="public",report=report)).encode(),{'X-MR-Agent':cfg['token'],'User-Agent':'MR-FreeMirror-Public/0.8.0-rc1'})
     with http.open(req,timeout=25) as r:j=json.loads(r.read(12500000))
     return j
 def job(site):
@@ -162,7 +162,7 @@ def daemon():
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
     node=None
     due={}
-    save(APP/'public.ready',('0.7.0 '+str(os.getpid())).encode())
+    save(APP/'public.ready',('0.8.0-rc1 '+str(os.getpid())).encode())
     try:
         while True:
             start=time.monotonic()
@@ -189,8 +189,8 @@ def daemon():
                 if marker.exists() and load(marker)['binary']==digest((PUB/'bin/freenet').read_bytes()):
                     for s in enabled:log(s,'Codice 42 · aggiornare il binario Freenet pubblico')
                     time.sleep(300);continue
-                with (PUB/'node-auto.log').open('ab') as out:
-                    node=subprocess.Popen([str(PUB/'bin/freenet'),'network','--ws-api-address','127.0.0.1','--ws-api-port',str(PORT),'--network-port','31411','--config-dir',str(PUB/'config'),'--data-dir',str(PUB/'data')],stdout=out,stderr=out)
+                # Inherit stderr so systemd-journald handles storage and rotation.
+                node=subprocess.Popen([str(PUB/'bin/freenet'),'network','--ws-api-address','127.0.0.1','--ws-api-port',str(PORT),'--network-port','31411','--config-dir',str(PUB/'config'),'--data-dir',str(PUB/'data')],stdout=sys.stderr,stderr=sys.stderr)
                 for _ in range(45):
                     if node.poll() is not None or port_open():break
                     time.sleep(1)
@@ -249,7 +249,7 @@ def main():
     state=APP/'active.json'
     active=load(state)['sites'] if state.exists() else []
     if args.action=='status':
-        print('MR FreeMirror Public 0.7.0 · servizio', 'caricato' if service() else 'fermo','· porta 17511', 'aperta' if port_open() else 'chiusa')
+        print('MR FreeMirror Public 0.8.0-rc1 · servizio', 'caricato' if service() else 'fermo','· porta 17511', 'aperta' if port_open() else 'chiusa')
         for s in sites:
             f=APP/(s+'.history')
             row=load(f)[0] if f.exists() else dict(at='',status='in attesa')
