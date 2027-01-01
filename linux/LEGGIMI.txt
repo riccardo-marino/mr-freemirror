@@ -1,0 +1,15 @@
+MR FreeMirror for Freenet · Linux 0.7.0 sperimentale
+Riccardo Marino · SenzaDistanza.it
+
+Prova su Linux x86-64 o Raspberry Pi con sistema ARM64 e Python 3.9 o superiore.
+Il pacchetto è per una nuova installazione. Il Mac e il plugin WordPress restano alla 0.6.0.
+Non usare sudo. Non copiare le chiavi del Mac. Non generare nuovi codici sui siti già collegati, perché ogni nuovo codice invalida quello precedente.
+
+1. Estrai lo ZIP nella tua cartella personale e apri un terminale nella cartella estratta.
+2. Esegui sh prova.sh
+3. Cerca il messaggio finale PASS. La prova non richiede un account WordPress e non pubblica contenuti sulla rete pubblica.
+
+Lo script verifica l'architettura, scarica i binari ufficiali di Freenet 1.0.2 da GitHub e ne controlla le impronte SHA-256 e l'architettura. Installa in ~/MR-FreeMirror e si ferma se la cartella esiste già. Il test locale usa dati temporanei e simula WordPress e la verifica remota. I servizi restano spenti. Per ripetere solo il test esegui
+python3 ~/MR-FreeMirror/smoke.py
+
+Per provare un nuovo sito di laboratorio e i servizi systemd consulta README.md. La chiave pubblica generata da prepare identifica una nuova edizione. Il trasferimento dei contratti esistenti dal Mac non è incluso. Le copie pubblicate possono rimanere in rete. Il test su Raspberry fisico e l'avvio al riavvio del sistema restano da verificare.

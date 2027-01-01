@@ -1,0 +1,6 @@
+{
+  "fdev-aarch64-unknown-linux-musl.tar.gz": "a28e223df0b61318e7b3027c150c322104c2871e9227fdb32e5824b85d6c08ac",
+  "fdev-x86_64-unknown-linux-musl.tar.gz": "2959148665baccc4d57f90a078028386f7e6de01b448430b5c943622837f5b64",
+  "freenet-aarch64-unknown-linux-musl.tar.gz": "8cab12edfc54dc206ce22fd261aeeeb093e1a7d04500e9026168c04286c1137e",
+  "freenet-x86_64-unknown-linux-musl.tar.gz": "d4636bb369f1927fc5ba8a6e5389af797ea0229801c91c598f95cd58861f595c"
+}

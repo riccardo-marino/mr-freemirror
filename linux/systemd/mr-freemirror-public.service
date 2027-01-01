@@ -1,0 +1,17 @@
+[Unit]
+Description=MR FreeMirror for Freenet 0.7.0 (public)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/MR-FreeMirror
+ExecStart=/usr/bin/python3 -u %h/MR-FreeMirror/public/automatic/public_agent.py daemon
+Restart=on-failure
+RestartSec=45
+KillMode=mixed
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

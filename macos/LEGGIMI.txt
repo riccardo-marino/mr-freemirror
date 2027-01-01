@@ -1,0 +1,47 @@
+MR FreeMirror 0.6.0 · Aggiornamento Mac · Riccardo Marino · SenzaDistanza.it
+GPL-2.0-or-later
+
+Destinazione
+Installazione esistente in ~/MR-FreeMirror con Agent locale 0.4.0, Public 0.5.1 e i due servizi caricati. Non installa Freenet o Python. Non richiede una nuova chiave, un nuovo abbinamento o aggiornamenti di WordPress per gli editori già abilitati.
+L'aggiornamento riavvia i servizi utente. Le edizioni pubbliche già abilitate riprendono il piano precedente. Le eventuali modifiche future su WordPress potranno quindi essere distribuite e persistere. Nessun nuovo sito viene abilitato alla pubblicazione durante la migrazione.
+
+1. Dal Terminale, nella cartella estratta, esegui
+   bash Verifica.command
+   bash Aggiorna.command
+
+Verifica legge il vecchio codice come dati, controlla con fdev le identità già presenti, confronta archivi, impronte, ricevute e HTML ricostruito senza avviare nuovi invii. Aggiorna ripete i controlli, sospende temporaneamente il piano e avvia i due servizi tramite bootstrap. Se ci sono modifiche in transito attendi la sincronizzazione, poi riprova. Non cancellare ricevute o file pending. Se la verifica segnala una versione inattesa non forzare l'installazione.
+Il backup in ~/MR-FreeMirror/backup-before-060 contiene i programmi precedenti e il piano iniziale. Le chiavi private restano nella posizione originale. Conservane una copia protetta separata. Il backup dei programmi non sostituisce quello delle chiavi.
+
+2. Verifica
+   python3 ~/MR-FreeMirror/manage.py list
+   python3 ~/MR-FreeMirror/agent.py --status
+   python3 ~/MR-FreeMirror/public/automatic/public_agent.py status
+
+Lo storico viene conservato. Controlla dopo circa cinque minuti che le date dei nuovi esiti avanzino. La verifica remota può riportare un orario precedente per un'ora. Il servizio parte nella sessione dell'utente. Il nodo locale di prova e quello pubblico restano distinti.
+Il file ~/MR-FreeMirror/publishers.json contiene i profili, senza token o chiavi private. I file .layout in public/automatic contengono le parti statiche delle edizioni esistenti, comprese le pagine archiviate. Tali pagine non diventano pagine dinamiche. Non modificare manualmente gli identificativi o i file di controllo.
+
+3. Ripristino dalla cartella estratta
+   bash Ripristina.command
+
+Ripristina gli script originali mantenendo le pause correnti e le ricevute più recenti. I profili della 0.6.0 vengono archiviati in saved-060-* e i nuovi siti non saranno seguiti dagli agenti precedenti. Prima sospendi eventuali nuovi siti pubblici. Il ripristino non ritira copie già distribuite.
+
+4. Nuovo sito facoltativo, esempio con ID rivista
+   python3 ~/MR-FreeMirror/manage.py add rivista
+
+Inserisci l'indirizzo HTTPS completo di admin-post.php, il titolo, la lingua e il codice generato nel pannello WordPress del sito. Verifica il dominio prima di inserire il codice invisibile. Il comando crea una chiave locale dedicata. Per rinnovare il codice usa manage.py pair rivista. Non inviare token o file di configurazione in chat.
+Scegli in WordPress il piano automatico e da 1 a 20 articoli pubblici. Attendi lo stato locale ok. Il ciclo locale è di cinque minuti. Per impostare l'intervallo pubblico di un profilo, da 5 a 1440 minuti, usa
+   python3 ~/MR-FreeMirror/manage.py interval rivista
+
+Solo per una NUOVA edizione pubblica, mai per importare un contratto già esistente
+   python3 ~/MR-FreeMirror/manage.py prepare rivista
+   python3 ~/MR-FreeMirror/public/automatic/public_agent.py preview rivista
+   python3 ~/MR-FreeMirror/public/automatic/public_agent.py resume rivista
+
+Prepare crea una nuova identità pubblica in pausa. Resume apre l'anteprima e richiede ATTIVA. Le copie possono persistere anche dopo la rimozione dall'origine. Controlla diritti, testi e restrizioni di accesso prima di procedere. Se il primo invio rimane incerto, non ricreare l'identità. Verifica lo stato del contratto prima di intervenire. Per sospendere gli invii futuri
+   python3 ~/MR-FreeMirror/public/automatic/public_agent.py pause rivista
+
+5. WordPress
+Il plugin 0.6.0 è distribuito in uno ZIP separato. Per nuovi siti non include badge preconfigurati. Su un sito esistente apri prima la versione 0.5.0, vai in Strumenti → MR FreeMirror → Badge e premi Salva badge lasciando i valori attuali. In questo modo le impostazioni del vecchio pacchetto entrano nel database. Poi carica lo ZIP del plugin e sostituisci la versione precedente senza disinstallare. Non caricare lo ZIP Mac in WordPress.
+
+Prove in ambiente isolato
+Confronto HTML delle due strutture di archivio su dati di prova con 5 e 10 articoli, migrazione con servizi macOS simulati, ripristino dopo errore di avvio, nuovo sito di prova con fdev e nodo Freenet locale, verifica e aggiornamento. WordPress e credenziali simulati nei test dell'agente. Plugin provato separatamente in WordPress locale. Non certifica la disponibilità pubblica o l'avvio macOS sul dispositivo di destinazione.
