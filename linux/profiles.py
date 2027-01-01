@@ -1,8 +1,25 @@
 """Private per-installation registry. No credentials in this file or in the registry."""
-import json,re,os,tempfile,hashlib,fcntl
+import json,re,os,tempfile,hashlib
 from pathlib import Path
 from urllib.parse import urlsplit
 from contextlib import contextmanager
+def exclusive(handle, wait=False):
+    if os.name == 'nt':
+        import msvcrt
+        handle.seek(0)
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise BlockingIOError("File already locked or unavailable") from exc
+    else:
+        import fcntl
+        fcntl.flock(handle, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+
+
+def binary(path):
+    return path.with_suffix('.exe') if os.name == 'nt' else path
+
+
 ROOT=Path.home()/'MR-FreeMirror'
 # Keep this installation's fdev keys separate from existing Freenet identities.
 os.environ['XDG_CONFIG_HOME']=str(ROOT/'private')
@@ -20,9 +37,11 @@ def write(p,b):
 @contextmanager
 def lock():
     with (ROOT/'.profiles.lock').open('a') as f:
-        fcntl.flock(f,fcntl.LOCK_EX)
+        exclusive(f, wait=True)
         yield
 def valid_id(s):
+    if os.name == 'nt':
+        check(not re.fullmatch('con|prn|aux|nul|com[0-9]|lpt[0-9]', s), 'Reserved Windows filename')
     check(re.fullmatch('[a-z][a-z0-9_-]{0,39}',s) and s not in ('both','all','active','settings','profiles','bin','data','config','automatic'),'Identificatore non valido')
 def endpoint(url):
     u=urlsplit(url)

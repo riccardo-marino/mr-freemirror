@@ -1,0 +1,20 @@
+name: Windows local preview
+on:
+  push:
+    branches: [windows-local-preview]
+    paths: ['linux/*.py', 'windows/**', '.github/workflows/windows-preview.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python windows/install.py
+      - run: python "$env:USERPROFILE\MR-FreeMirror\smoke.py"
+      - run: python "$env:USERPROFILE\MR-FreeMirror\agent.py" --status

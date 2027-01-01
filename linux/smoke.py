@@ -10,9 +10,16 @@ def exercise(tmp, duration=0, report=None):
     for k in ('FREENET_NODE_URL','FREENET_OPERATION_MODE'):os.environ.pop(k,None)
     root=tmp/'MR-FreeMirror'
     for d in ('config','data','private','public/automatic'):(root/d).mkdir(parents=True)
-    for d in ('bin','public/bin'):(root/d).symlink_to(source/'bin',target_is_directory=True)
+    if os.name=='nt':
+        import shutil
+        os.environ['USERPROFILE']=str(tmp)
+        for d in ('bin','public/bin'):
+            shutil.copytree(source/'bin',root/d)
+    else:
+        for d in ('bin','public/bin'):(root/d).symlink_to(source/'bin',target_is_directory=True)
     sys.path.insert(0,str(source/'public/automatic'))
     import profiles as p
+    expect(p.ROOT == root, 'Unsafe test directory')
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port=sock.getsockname()[1]
@@ -21,6 +28,9 @@ def exercise(tmp, duration=0, report=None):
     state=p.APP/'active.json'
     p.write(state,dict(sites=[]))
     import manage,agent
+    if os.name=='nt':
+        from win_test import test_key
+        manage.newkey=test_key(manage.newkey)
     def job(token,site,**args):
         if outage and site=='sample':
             raise TimeoutError('simulated outage')
@@ -47,7 +57,7 @@ def exercise(tmp, duration=0, report=None):
         return read('http://127.0.0.1:'+str(port)+'/v1/contract/web/'+pa.SITES['sample'][2]+'/')
     pa.read=loopback
     print('Local isolated peer ·',port,flush=True)
-    node=subprocess.Popen([str(root/'bin/freenet'),'local','--ws-api-address','127.0.0.1','--ws-api-port',str(port),'--config-dir',str(root/'config'),'--data-dir',str(root/'data'),'--skip-load-from-network'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    node=subprocess.Popen([str(p.binary(root/'bin/freenet')),'local','--ws-api-address','127.0.0.1','--ws-api-port',str(port),'--config-dir',str(root/'config'),'--data-dir',str(root/'data'),'--skip-load-from-network'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for i in range(90):
             if agent.ready() or node.poll() is not None:break
@@ -103,5 +113,9 @@ def exercise(tmp, duration=0, report=None):
             except subprocess.TimeoutExpired:node.kill();node.wait()
 if __name__=='__main__':
     os.umask(0o077)
-    with tempfile.TemporaryDirectory() as d:exercise(Path(d))
+    if os.name=='nt':
+        from win_test import isolated_test
+        isolated_test(exercise)
+    else:
+        with tempfile.TemporaryDirectory() as d:exercise(Path(d))
     print('PASS · local only. WordPress, peers and gateway simulated. No public upload.')

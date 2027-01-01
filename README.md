@@ -29,6 +29,7 @@ This exercise stays local. You can stop here without installing a node or config
 | --- | --- | --- |
 | [WordPress plugin](mr-freemirror/README.md) | 0.6.0 | Select, preview and export text. |
 | [Linux agent](linux/README.md) | 0.8.0-rc1 | Fresh installation on x86-64 or ARM64. Start with the local smoke test. |
+| [Windows x64 preview](windows/README.md) | 0.9.0-alpha1 | Local tests only. Extract both folders, then run windows/Installa.cmd. |
 | [macOS agent](macos/README.md) | 0.6.0 | Upgrade an existing installation with Local Agent 0.4.0 and Public Agent 0.5.1. |
 
 The agent fetches the edition over HTTPS. A local node lets you check the result. If you enable public delivery for a site, the public agent uses `fdev` to sign updates on your machine. The signing key stays off the WordPress server.

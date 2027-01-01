@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib import request, parse
 from urllib.error import HTTPError
 
-VERSION='0.8.0-rc1'
+VERSION='0.9.0-alpha1' if os.name=='nt' else '0.8.0-rc1'
 ROOT=Path.home()/'MR-FreeMirror'
 BINS=ROOT/'bin'
 import profiles as pf
@@ -57,7 +57,7 @@ profile=pf.credentials
 
 def keys():
     return dict(re.findall(r'(?m)^([a-z0-9_-]+)\s+([A-Za-z0-9]{32,64})\s*$',
-        subprocess.check_output([str(BINS/'fdev'),'website','list'],text=True,timeout=20)))
+        subprocess.check_output([str(pf.binary(BINS/'fdev')),'website','list'],text=True,timeout=20)))
 
 def cycle(site,node):
     token,contract=profile(site)
@@ -81,7 +81,7 @@ def cycle(site,node):
                 with tempfile.TemporaryDirectory() as working:
                     (Path(working)/'index.html').write_bytes(html)
                     if not online():raise RuntimeError('Nodo arrestato')
-                    subprocess.run([str(BINS/'fdev'),'--address','127.0.0.1','--port',str(PORT),
+                    subprocess.run([str(pf.binary(BINS/'fdev')),'--address','127.0.0.1','--port',str(PORT),
                         'website','update',working,'--key',key,'--timeout','40'],
                         timeout=55,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             for _ in range(4):
@@ -114,14 +114,13 @@ def poll(node):
         except Exception:print('Registro non disponibile',site,flush=True)
 
 def run():
-    import fcntl
     guard=(ROOT/'local.lock').open('a')
-    try:fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    try:pf.exclusive(guard)
     except BlockingIOError:raise SystemExit("Local agent already running.")
     if ready():raise SystemExit('Porta già occupata.')
     for d in ('config','data'):(ROOT/d).mkdir(exist_ok=True)
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
-    node=subprocess.Popen([str(BINS/'freenet'),'local','--ws-api-address','127.0.0.1',
+    node=subprocess.Popen([str(pf.binary(BINS/'freenet')),'local','--ws-api-address','127.0.0.1',
         '--ws-api-port',str(PORT),'--config-dir',str(ROOT/'config'),'--data-dir',str(ROOT/'data'),
         '--skip-load-from-network'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:

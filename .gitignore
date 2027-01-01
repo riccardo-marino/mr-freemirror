@@ -13,5 +13,6 @@ config/
 backup*/
 *.json
 !linux/assets.json
+!windows/assets.json
 *.html
 *.sqlite*

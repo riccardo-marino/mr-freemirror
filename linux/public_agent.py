@@ -1,5 +1,5 @@
 """MR FreeMirror Public Agent 0.8.0-rc1 · Riccardo Marino · GPL-2.0-or-later"""
-import argparse,fcntl,hashlib,html,json,os,re,signal,socket,subprocess,sys,tempfile,time
+import argparse,hashlib,html,json,os,re,signal,socket,subprocess,sys,tempfile,time
 from pathlib import Path
 from urllib import request,parse
 from urllib.error import HTTPError
@@ -76,7 +76,7 @@ def job(site):
     require(not j.get('error') and j.get('digest')==digest(raw) and j.get('rev'),'Attendo allineamento con WordPress')
     return raw,j['rev']
 def fdev(*args):
-    return subprocess.check_output([str(PUB/'bin/fdev'),'--address','127.0.0.1','--port',str(PORT),*args],stderr=subprocess.STDOUT,timeout=160,text=True)
+    return subprocess.check_output([str(pf.binary(PUB/'bin/fdev')),'--address','127.0.0.1','--port',str(PORT),*args],stderr=subprocess.STDOUT,timeout=160,text=True)
 def identity(site):
     _,key,cid,_=SITES[site]
     require(re.search(r'(?m)^'+re.escape(key)+r'\s+'+cid+r'\s*$',fdev('website','list')),'Chiave pubblica diversa o assente')
@@ -157,7 +157,7 @@ def log(site,message):
     except OSError as err:print('Errore storico',site,err,flush=True)
 def daemon():
     lock=(APP/'lock').open('a')
-    try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    try:pf.exclusive(lock)
     except BlockingIOError:raise SystemExit("Public agent already running.")
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
     node=None
@@ -190,7 +190,7 @@ def daemon():
                     for s in enabled:log(s,'Codice 42 · aggiornare il binario Freenet pubblico')
                     time.sleep(300);continue
                 # Inherit stderr so systemd-journald handles storage and rotation.
-                node=subprocess.Popen([str(PUB/'bin/freenet'),'network','--ws-api-address','127.0.0.1','--ws-api-port',str(PORT),'--network-port','31411','--config-dir',str(PUB/'config'),'--data-dir',str(PUB/'data')],stdout=sys.stderr,stderr=sys.stderr)
+                node=subprocess.Popen([str(pf.binary(PUB/'bin/freenet')),'network','--ws-api-address','127.0.0.1','--ws-api-port',str(PORT),'--network-port','31411','--config-dir',str(PUB/'config'),'--data-dir',str(PUB/'data')],stdout=sys.stderr,stderr=sys.stderr)
                 for _ in range(45):
                     if node.poll() is not None or port_open():break
                     time.sleep(1)
@@ -219,7 +219,7 @@ def daemon():
             except subprocess.TimeoutExpired:node.kill()
 def service():
     with (APP/'lock').open('a') as lock:
-        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        try:pf.exclusive(lock)
         except BlockingIOError:return (APP/'public.ready').is_file()
     return False
 def preflight(s):
@@ -242,7 +242,7 @@ def main():
     parser.add_argument('action',choices=['status','pause','resume','daemon','preview'])
     parser.add_argument('site',choices=list(SITES)+['both'],nargs='?',default='both')
     args=parser.parse_args()
-    require(sys.platform.startswith('linux'),'Linux only')
+    require(sys.platform.startswith('linux') or (os.name=='nt' and args.action=='status'), 'Windows preview: public delivery disabled')
     sites=list(SITES) if args.site=='both' else [args.site]
     if args.action=='daemon':daemon();return
     if args.action!='status':require(sites,'Nessun profilo pubblico preparato')

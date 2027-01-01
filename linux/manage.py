@@ -3,7 +3,7 @@ import argparse,getpass,subprocess,sys,os,re
 import profiles as p
 from profiles import ROOT,APP,check,write
 def newkey(binary,name):
-    def run(*cmd):return subprocess.check_output([str(binary),'website',*cmd],text=True,timeout=35,stderr=subprocess.PIPE)
+    def run(*cmd):return subprocess.check_output([str(p.binary(binary)),'website',*cmd],text=True,timeout=35,stderr=subprocess.PIPE)
     def keys():return dict(re.findall(r'(?m)^([a-z0-9_-]+)\s+([A-Za-z0-9]{43,44})\s*$',run('list')))
     check(name not in keys(),'Nome chiave già in uso. Scegli un altro ID.')
     run('init',name)

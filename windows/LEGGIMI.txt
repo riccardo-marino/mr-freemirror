@@ -1,0 +1,17 @@
+MR FreeMirror 0.9.0-alpha1 | Windows 11 x64 | Riccardo Marino
+
+Prova locale. Usa un account Windows di prova, senza privilegi di amministratore.
+Occorrono Python 3.10 o successivo a 64 bit e Internet per i due download.
+Estrai tutto lo ZIP. Mantieni insieme le cartelle linux e windows.
+Apri windows e fai doppio clic su Installa.cmd. Attendi PASS.
+Il test usa due siti simulati e un nodo locale reale. Nessun invio pubblico.
+
+Per ripetere la prova apri %USERPROFILE%\MR-FreeMirror\Menu.cmd e scegli 1.
+Le opzioni 2 e 3 servono solo per un eventuale sito WordPress di laboratorio.
+Non rigenerare i codici di abbinamento dei siti collegati al Mac.
+Per fermare l'agente locale premi Ctrl+C. Avvio automatico disattivato.
+Se la cartella di installazione esiste, il programma si ferma senza sovrascriverla.
+Non condividere la cartella installata, i codici o le chiavi. Le chiavi di fdev
+restano nei dati applicazione roaming di Windows, sotto freenet\website-keys.
+I file di prova mrfm-test- con suffisso casuale vengono rimossi a fine test.
+Un arresto forzato puo' lasciare file di prova. Dettagli in README.md.
